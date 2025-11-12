@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 
 import { useBanking } from '../contexts/BankingContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { formatCurrency } from '../utils/formatters';
 import { lightTheme } from '../theme/palette';
 import { TabKey } from '../components/BottomTabs';
@@ -44,6 +45,7 @@ type HomeScreenProps = {
 
 export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
   const { accounts } = useBanking();
+  const { translate } = useLanguage();
   const primaryCurrency = accounts[0]?.currency ?? 'USD';
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,10 +102,9 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
               </View>
               <View>
                 <Text className="text-[11px] uppercase tracking-[0.4em] text-slate-500">LouBank</Text>
-                <View className="flex-row items-baseline gap-1">
-                  <Text className="text-2xl font-semibold text-[#111827]">Tu</Text>
-                  <Text className="text-2xl font-semibold text-[#d99627]">saldo</Text>
-                </View>
+                <Text className="text-2xl font-semibold text-[#d99627]">
+                  {translate('Tu saldo')}
+                </Text>
               </View>
             </TouchableOpacity>
             <TouchableOpacity
@@ -119,7 +120,7 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
-                placeholder="Buscar movimientos, tarjetas o acciones"
+                placeholder={translate('Buscar movimientos, tarjetas o acciones')}
                 placeholderTextColor="#94a3b8"
                 className="ml-3 flex-1 text-sm text-[#111827]"
               />
@@ -131,7 +132,9 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
             </View>
           )}
 
-          <Text className="mt-8 text-sm uppercase tracking-[0.4em] text-slate-500">Tu balance general</Text>
+          <Text className="mt-8 text-sm uppercase tracking-[0.4em] text-slate-500">
+            {translate('Tu balance general')}
+          </Text>
           <Text className="mt-1 text-5xl font-semibold text-[#111827]">
             {formatCurrency(totalBalance, primaryCurrency)}
           </Text>
@@ -153,7 +156,7 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
                   shadowOffset: { width: 0, height: 8 },
                 }}>
                 <Text className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Visa</Text>
-                <Text className="mt-1 text-sm text-slate-600">{category}</Text>
+                <Text className="mt-1 text-sm text-slate-600">{translate(category)}</Text>
                 <Text className="mt-6 text-3xl font-semibold text-[#111827]">
                   {formatCurrency(account.balance, primaryCurrency)}
                 </Text>
@@ -164,7 +167,9 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
         </LinearGradient>
 
         <View style={{ marginBottom: 32 }}>
-          <Text className="text-xs uppercase tracking-[0.4em] text-slate-500">Finanzas</Text>
+          <Text className="text-xs uppercase tracking-[0.4em] text-slate-500">
+            {translate('Finanzas')}
+          </Text>
           <View className="mt-4 flex-row" style={{ columnGap: 12 }}>
               {financeActions.map((action) => (
                 <TouchableOpacity
@@ -172,11 +177,18 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
                   className="flex-1 rounded-[26px] px-4 py-5"
                   style={{ backgroundColor: action.background }}
                   activeOpacity={0.85}
-                  onPress={() => Alert.alert(action.label, 'Pronto podrás gestionar esta acción desde la app.')}>
+                  onPress={() =>
+                    Alert.alert(
+                      translate(action.label),
+                      translate('Pronto podrás gestionar esta acción desde la app.')
+                    )
+                  }>
                   <View className="h-10 w-10 items-center justify-center rounded-2xl bg-white shadow-sm">
                     <Feather name={action.icon as keyof typeof Feather.glyphMap} size={20} color={action.tint} />
                   </View>
-                  <Text className="mt-4 text-sm font-semibold text-[#111827]">{action.label}</Text>
+                  <Text className="mt-4 text-sm font-semibold text-[#111827]">
+                    {translate(action.label)}
+                  </Text>
                 </TouchableOpacity>
               ))}
           </View>
@@ -185,8 +197,12 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
         <View style={{ marginBottom: 32 }}>
           <View className="flex-row items-center justify-between">
             <View>
-              <Text className="text-xs uppercase tracking-[0.4em] text-slate-500">Préstamos vigentes</Text>
-              <Text className="mt-1 text-lg font-semibold text-[#111827]">Cuenta Nº 3874825</Text>
+              <Text className="text-xs uppercase tracking-[0.4em] text-slate-500">
+                {translate('Préstamos vigentes')}
+              </Text>
+              <Text className="mt-1 text-lg font-semibold text-[#111827]">
+                {translate('Cuenta Nº {{number}}', { number: '3874825' })}
+              </Text>
             </View>
             <View className="flex-row" style={{ columnGap: 12 }}>
               <TouchableOpacity className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white">
@@ -194,19 +210,30 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
               </TouchableOpacity>
               <TouchableOpacity
                 className="h-9 w-9 items-center justify-center rounded-full border border-[#f7c948]/60 bg-[#fff7df]"
-                onPress={() => Alert.alert('Nuevo préstamo', 'Próximamente podrás crear uno desde aquí.')}>
+                onPress={() =>
+                  Alert.alert(
+                    translate('Nuevo préstamo'),
+                    translate('Próximamente podrás crear uno desde aquí.')
+                  )
+                }>
                 <Feather name="plus" size={18} color="#d99627" />
               </TouchableOpacity>
             </View>
           </View>
 
           <View className="mt-4 rounded-[28px] bg-white p-5 shadow-sm">
-            <Text className="text-sm text-slate-500">Cuenta Nº 3874825</Text>
+            <Text className="text-sm text-slate-500">
+              {translate('Cuenta Nº {{number}}', { number: '3874825' })}
+            </Text>
             <View className="mt-4 flex-row items-end justify-between">
               <Text className="text-3xl font-semibold text-[#111827]">$ 78,92</Text>
-              <Text className="text-xs uppercase tracking-[0.3em] text-slate-400">Tasa 3.5%</Text>
+              <Text className="text-xs uppercase tracking-[0.3em] text-slate-400">
+                {translate('Tasa {{rate}}', { rate: '3.5%' })}
+              </Text>
             </View>
-            <Text className="mt-2 text-xs text-slate-500">Vence 22/12/2023</Text>
+            <Text className="mt-2 text-xs text-slate-500">
+              {translate('Vence {{date}}', { date: '22/12/2023' })}
+            </Text>
           </View>
 
           {showPromo && (
@@ -221,8 +248,12 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
                     <Feather name="zap" size={20} color="#d97706" />
                   </View>
                   <View>
-                    <Text className="text-base font-semibold text-[#111827]">¡Empieza a invertir hoy!</Text>
-                    <Text className="text-sm text-slate-600">Ahorros protegidos y planes de inversión</Text>
+                    <Text className="text-base font-semibold text-[#111827]">
+                      {translate('¡Empieza a invertir hoy!')}
+                    </Text>
+                    <Text className="text-sm text-slate-600">
+                      {translate('Ahorros protegidos y planes de inversión')}
+                    </Text>
                   </View>
                 </View>
                 <TouchableOpacity
@@ -236,13 +267,21 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
         </View>
 
         <View>
-          <Text className="text-xs uppercase tracking-[0.4em] text-slate-500">Monedas y metales</Text>
+          <Text className="text-xs uppercase tracking-[0.4em] text-slate-500">
+            {translate('Monedas y metales')}
+          </Text>
           <View className="mt-4 rounded-[28px] bg-white p-5 shadow-sm" style={{ rowGap: 20 }}>
             <View>
               <View className="flex-row items-center">
-                <Text className="flex-1 text-xs uppercase tracking-[0.3em] text-slate-400">Moneda</Text>
-                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">Compra</Text>
-                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">Venta</Text>
+                <Text className="flex-1 text-xs uppercase tracking-[0.3em] text-slate-400">
+                  {translate('Moneda')}
+                </Text>
+                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">
+                  {translate('Compra')}
+                </Text>
+                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">
+                  {translate('Venta')}
+                </Text>
               </View>
               <View className="mt-2 rounded-2xl border border-slate-100">
                 {currencyRows.map((row, index) => (
@@ -256,7 +295,7 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
                     }>
                     <View className="flex-1">
                       <Text className="text-base font-semibold text-[#111827]">{row.label}</Text>
-                      <Text className="text-[11px] text-slate-500">{row.subtitle}</Text>
+                      <Text className="text-[11px] text-slate-500">{translate(row.subtitle)}</Text>
                     </View>
                     <Text className="w-20 text-right text-sm text-slate-500">{formatTickerValue(row.buy)}</Text>
                     <Text className="w-20 text-right text-sm text-[#0f172a]">{formatTickerValue(row.sell)}</Text>
@@ -267,9 +306,15 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
 
             <View>
               <View className="flex-row items-center">
-                <Text className="flex-1 text-xs uppercase tracking-[0.3em] text-slate-400">Metales</Text>
-                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">Compra</Text>
-                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">Venta</Text>
+                <Text className="flex-1 text-xs uppercase tracking-[0.3em] text-slate-400">
+                  {translate('Metales')}
+                </Text>
+                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">
+                  {translate('Compra')}
+                </Text>
+                <Text className="w-20 text-right text-xs uppercase tracking-[0.3em] text-slate-400">
+                  {translate('Venta')}
+                </Text>
               </View>
               <View className="mt-2 rounded-2xl border border-slate-100">
                 {metalRows.map((row, index) => (
@@ -282,8 +327,10 @@ export const HomeScreen = ({ onNavigate }: HomeScreenProps) => {
                         : undefined
                     }>
                     <View className="flex-1">
-                      <Text className="text-base font-semibold text-[#111827]">{row.label}</Text>
-                      <Text className="text-[11px] text-slate-500">{row.subtitle}</Text>
+                      <Text className="text-base font-semibold text-[#111827]">
+                        {translate(row.label)}
+                      </Text>
+                      <Text className="text-[11px] text-slate-500">{translate(row.subtitle)}</Text>
                     </View>
                     <Text className="w-20 text-right text-sm text-slate-500">{formatTickerValue(row.buy)}</Text>
                     <Text className="w-20 text-right text-sm text-[#0f172a]">{formatTickerValue(row.sell)}</Text>

@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './global.css';
 import { BankingApp } from './components/BankingApp';
 import { GreenBankSplash } from './components/GreenBankSplash';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -16,8 +17,10 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      {showSplash ? <GreenBankSplash /> : <BankingApp />}
+      <LanguageProvider>
+        <StatusBar style="dark" />
+        {showSplash ? <GreenBankSplash /> : <BankingApp />}
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }

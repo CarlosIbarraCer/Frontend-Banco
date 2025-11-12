@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { useBanking } from '../contexts/BankingContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { formatCurrency } from '../utils/formatters';
 import { lightTheme } from '../theme/palette';
 
@@ -15,6 +16,7 @@ type TransferStatus = 'idle' | 'success' | 'error';
 
 export const TransfersScreen = () => {
   const { addTransaction } = useBanking();
+  const { translate } = useLanguage();
   const [form, setForm] = useState({
     beneficiary: '',
     bank: '',
@@ -71,7 +73,9 @@ export const TransfersScreen = () => {
 
   const summary = useMemo(() => {
     if (!amountNumber) return 'Sin monto asignado';
-    return `Enviarás ${formatCurrency(amountNumber)} · cargo inmediato`;
+    return translate('Enviarás {{amount}} · cargo inmediato', {
+      amount: formatCurrency(amountNumber),
+    });
   }, [amountNumber]);
 
   return (
@@ -83,14 +87,15 @@ export const TransfersScreen = () => {
         <View style={{ gap: 32 }}>
           <View style={{ gap: 8 }}>
             <Text className="text-xs uppercase tracking-[0.4em]" style={{ color: lightTheme.textSecondary }}>
-              Transferencias
+              {translate('Transferencias')}
             </Text>
             <Text className="mt-1 text-3xl font-semibold" style={{ color: lightTheme.textPrimary }}>
-              Orquesta tus envíos SPEI
+              {translate('Orquesta tus envíos SPEI')}
             </Text>
             <Text className="mt-2 text-sm" style={{ color: lightTheme.textSecondary }}>
-              Conecta con contactos frecuentes o prepara transferencias para tus flujos en finanzas
-              abiertas.
+              {translate(
+                'Conecta con contactos frecuentes o prepara transferencias para tus flujos en finanzas abiertas.'
+              )}
             </Text>
           </View>
 
@@ -100,14 +105,14 @@ export const TransfersScreen = () => {
             <Text
               className="text-sm font-semibold uppercase tracking-[0.3em]"
               style={{ color: lightTheme.textSecondary }}>
-              Beneficiario
+              {translate('Beneficiario')}
             </Text>
             {(
               [
-                { key: 'beneficiary', placeholder: 'Nombre o razón social' },
-                { key: 'bank', placeholder: 'Banco o institución' },
-                { key: 'concept', placeholder: 'Concepto / motivo' },
-                { key: 'reference', placeholder: 'Referencia (opcional)' },
+                { key: 'beneficiary', placeholder: translate('Nombre o razón social') },
+                { key: 'bank', placeholder: translate('Banco o institución') },
+                { key: 'concept', placeholder: translate('Concepto / motivo') },
+                { key: 'reference', placeholder: translate('Referencia (opcional)') },
               ] as const
             ).map((field, index) => (
               <TextInput
@@ -133,7 +138,7 @@ export const TransfersScreen = () => {
             <Text
               className="text-sm font-semibold uppercase tracking-[0.3em]"
               style={{ color: lightTheme.textSecondary }}>
-              Monto
+              {translate('Monto')}
             </Text>
             <TextInput
               value={form.amount}
@@ -149,7 +154,7 @@ export const TransfersScreen = () => {
               }}
             />
             <Text className="mt-3 text-sm" style={{ color: lightTheme.textSecondary }}>
-              {summary}
+              {amountNumber ? summary : translate('Sin monto asignado')}
             </Text>
             <TouchableOpacity
               onPress={handleSubmit}
@@ -161,14 +166,14 @@ export const TransfersScreen = () => {
                 className={`text-center text-base font-semibold ${
                   isValid ? 'text-white' : 'text-slate-500'
                 }`}>
-                Programar transferencia
+                {translate('Programar transferencia')}
               </Text>
             </TouchableOpacity>
             <Text
               className={`mt-3 text-xs ${
                 status === 'error' ? 'text-red-500' : status === 'success' ? 'text-emerald-600' : 'text-slate-500'
               }`}>
-              {feedback}
+              {translate(feedback)}
             </Text>
           </View>
 
@@ -178,14 +183,14 @@ export const TransfersScreen = () => {
             <View className="flex-row items-center justify-between">
               <View>
                 <Text className="text-xs uppercase tracking-[0.3em] text-emerald-600">
-                  Favoritos
+                  {translate('Favoritos')}
                 </Text>
                 <Text className="text-lg font-semibold" style={{ color: lightTheme.textPrimary }}>
-                  Plantillas recurrentes
+                  {translate('Plantillas recurrentes')}
                 </Text>
               </View>
               <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                Toca para precargar
+                {translate('Toca para precargar')}
               </Text>
             </View>
             <View className="mt-4" style={{ gap: 12 }}>

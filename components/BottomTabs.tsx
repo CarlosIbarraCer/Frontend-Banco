@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
 import { lightTheme } from '../theme/palette';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export type TabKey = 'home' | 'transfers' | 'activity' | 'settings' | 'consents';
 
@@ -10,13 +11,12 @@ const tabs: {
   key: TabKey;
   label: string;
   icon: keyof typeof Feather.glyphMap;
-  accessibilityLabel: string;
 }[] = [
-  { key: 'home', label: 'Inicio', icon: 'home', accessibilityLabel: 'Inicio' },
-  { key: 'transfers', label: 'Transferencias', icon: 'repeat', accessibilityLabel: 'Transferencias' },
-  { key: 'activity', label: 'Actividad', icon: 'bar-chart-2', accessibilityLabel: 'Actividad' },
-  { key: 'settings', label: 'Ajustes', icon: 'user', accessibilityLabel: 'Ajustes' },
-  { key: 'consents', label: 'Banca abierta', icon: 'shield', accessibilityLabel: 'Banca abierta' },
+  { key: 'home', label: 'Inicio', icon: 'home' },
+  { key: 'transfers', label: 'Transferencias', icon: 'repeat' },
+  { key: 'activity', label: 'Actividad', icon: 'bar-chart-2' },
+  { key: 'settings', label: 'Ajustes', icon: 'user' },
+  { key: 'consents', label: 'Banca abierta', icon: 'shield' },
 ];
 
 type BottomTabsProps = {
@@ -25,6 +25,8 @@ type BottomTabsProps = {
 };
 
 export const BottomTabs = ({ activeTab, onChange }: BottomTabsProps) => {
+  const { translate } = useLanguage();
+
   return (
     <View
       className="flex-row items-center justify-between rounded-[32px] bg-white px-4 py-4 shadow-sm"
@@ -39,7 +41,7 @@ export const BottomTabs = ({ activeTab, onChange }: BottomTabsProps) => {
             activeOpacity={0.85}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={tab.accessibilityLabel}>
+            accessibilityLabel={translate(tab.label)}>
             <View
               className="h-12 w-12 items-center justify-center rounded-2xl"
               style={{ backgroundColor: isActive ? lightTheme.accent : '#f1f5f9' }}>
@@ -52,7 +54,7 @@ export const BottomTabs = ({ activeTab, onChange }: BottomTabsProps) => {
             <Text
               className="text-[11px] font-semibold"
               style={{ color: isActive ? lightTheme.textPrimary : lightTheme.textSecondary }}>
-              {tab.label}
+              {translate(tab.label)}
             </Text>
             <View
               className="h-1 w-8 rounded-full"

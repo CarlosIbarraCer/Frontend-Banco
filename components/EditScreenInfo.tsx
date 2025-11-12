@@ -1,8 +1,11 @@
 import { Text, View } from 'react-native';
 
+import { useLanguage } from '../contexts/LanguageContext';
+
 export const EditScreenInfo = ({ path }: { path: string }) => {
-  const title = 'Abre el código de esta pantalla:';
-  const description = 'Modifica cualquier texto, guarda el archivo y la app se actualizará sola.';
+  const { translate } = useLanguage();
+  const title = translate('Abre el código de esta pantalla:');
+  const description = translate('Modifica cualquier texto, guarda el archivo y la app se actualizará sola.');
 
   return (
     <View>

@@ -2,11 +2,13 @@ import React from 'react';
 import { ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 
 import { useBanking } from '../contexts/BankingContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { formatDateTime } from '../utils/formatters';
 import { lightTheme } from '../theme/palette';
 
 export const SettingsScreen = () => {
   const { settings, toggleSetting, openFinanceStatus } = useBanking();
+  const { translate, language, setLanguage, options } = useLanguage();
 
   return (
     <View className="flex-1" style={{ backgroundColor: lightTheme.background }}>
@@ -17,14 +19,15 @@ export const SettingsScreen = () => {
         <View style={{ gap: 32 }}>
           <View style={{ gap: 8 }}>
             <Text className="text-xs uppercase tracking-[0.4em]" style={{ color: lightTheme.textSecondary }}>
-              Configuración
+              {translate('Configuración')}
             </Text>
             <Text className="mt-1 text-3xl font-semibold" style={{ color: lightTheme.textPrimary }}>
-              Centro de control
+              {translate('Centro de control')}
             </Text>
             <Text className="mt-2 text-sm" style={{ color: lightTheme.textSecondary }}>
-              Administra las políticas de seguridad, alertas y la conexión con tu agregador de finanzas
-              abiertas.
+              {translate(
+                'Administra las políticas de seguridad, alertas y la conexión con tu agregador de finanzas abiertas.'
+              )}
             </Text>
           </View>
 
@@ -55,10 +58,10 @@ export const SettingsScreen = () => {
                 <View className="flex-row items-center justify-between">
                   <View className="flex-1 pr-4">
                     <Text className="text-base font-semibold" style={{ color: lightTheme.textPrimary }}>
-                      {setting.title}
+                      {translate(setting.title)}
                     </Text>
                     <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                      {setting.description}
+                      {translate(setting.description)}
                     </Text>
                   </View>
                   <Switch
@@ -78,7 +81,7 @@ export const SettingsScreen = () => {
             <Text
               className="text-xs uppercase tracking-[0.4em]"
               style={{ color: lightTheme.accentContrast }}>
-              Integración abierta
+              {translate('Integración abierta')}
             </Text>
             <View className="mt-2 flex-row items-center justify-between">
               <View>
@@ -86,19 +89,23 @@ export const SettingsScreen = () => {
                   {openFinanceStatus.connectedApp}
                 </Text>
                 <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                  Última sync {formatDateTime(openFinanceStatus.lastSynced)}
+                  {translate('Última sync {{date}}', {
+                    date: formatDateTime(openFinanceStatus.lastSynced),
+                  })}
                 </Text>
               </View>
               <View className="items-end">
                 <Text className="text-sm font-semibold" style={{ color: lightTheme.accentContrast }}>
                   {openFinanceStatus.status === 'synchronized'
-                    ? 'Sincronizado'
+                    ? translate('Sincronizado')
                     : openFinanceStatus.status === 'syncing'
-                      ? 'Sincronizando'
-                      : 'Atención'}
+                      ? translate('Sincronizando')
+                      : translate('Atención')}
                 </Text>
                 <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                  {openFinanceStatus.institutions} instituciones
+                  {translate('{{count}} instituciones', {
+                    count: openFinanceStatus.institutions,
+                  })}
                 </Text>
               </View>
             </View>
@@ -106,17 +113,64 @@ export const SettingsScreen = () => {
               className="mt-5 rounded-2xl border px-4 py-3"
               style={{ borderColor: lightTheme.accent, backgroundColor: lightTheme.accentSoft }}>
               <Text className="text-center text-sm font-semibold" style={{ color: lightTheme.accentContrast }}>
-                Ver permisos y alcances
+                {translate('Ver permisos y alcances')}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              className="mt-3 rounded-2xl border bg-white px-4 py-3 shadow-sm"
-              style={{ borderColor: lightTheme.borderSoft }}>
-              <Text className="text-center text-sm font-semibold" style={{ color: lightTheme.textPrimary }}>
-                Refrescar sincronización
-              </Text>
-            </TouchableOpacity>
+          <TouchableOpacity
+            className="mt-3 rounded-2xl border bg-white px-4 py-3 shadow-sm"
+            style={{ borderColor: lightTheme.borderSoft }}>
+            <Text className="text-center text-sm font-semibold" style={{ color: lightTheme.textPrimary }}>
+              {translate('Refrescar sincronización')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View
+          className="rounded-[32px] border bg-white p-5 shadow-sm mb-4"
+          style={{ borderColor: lightTheme.borderSoft }}>
+          <Text
+            className="text-xs uppercase tracking-[0.4em]"
+            style={{ color: lightTheme.accentContrast }}>
+            {translate('Idioma de la app')}
+          </Text>
+          <Text className="mt-2 text-sm" style={{ color: lightTheme.textSecondary }}>
+            {translate('Selecciona uno de los idiomas disponibles')}
+          </Text>
+          <View className="mt-4" style={{ gap: 12 }}>
+            {options.map((option) => {
+              const isActive = option.value === language;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  onPress={() => setLanguage(option.value)}
+                  className="flex-row items-center justify-between rounded-2xl border px-4 py-3"
+                  style={{
+                    borderColor: isActive ? lightTheme.accent : lightTheme.borderSoft,
+                    backgroundColor: isActive ? lightTheme.accentSoft : '#fff',
+                  }}>
+                  <View>
+                    <Text className="text-base font-semibold" style={{ color: lightTheme.textPrimary }}>
+                      {option.label}
+                    </Text>
+                    <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
+                      {translate(option.helper)}
+                    </Text>
+                  </View>
+                  <View
+                    className="h-5 w-5 rounded-full border"
+                    style={{
+                      borderColor: isActive ? lightTheme.accentContrast : lightTheme.borderSoft,
+                      backgroundColor: isActive ? lightTheme.accentContrast : 'transparent',
+                    }}
+                  />
+                </TouchableOpacity>
+              );
+            })}
           </View>
+          <Text className="mt-3 text-xs" style={{ color: lightTheme.textSecondary }}>
+            {translate('Vista previa instantánea')}
+          </Text>
+        </View>
         </View>
       </ScrollView>
     </View>

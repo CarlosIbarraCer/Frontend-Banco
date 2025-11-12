@@ -1,9 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 
+import { useLanguage } from '../contexts/LanguageContext';
+
 const letters = 'LouBank'.split('');
 
 export const GreenBankSplash = () => {
+  const { translate } = useLanguage();
   const letterAnimations = useRef(letters.map(() => new Animated.Value(0))).current;
   const glowPulse = useRef(new Animated.Value(0)).current;
   const progress = useRef(new Animated.Value(0)).current;
@@ -123,7 +126,7 @@ export const GreenBankSplash = () => {
         ))}
       </View>
       <Text className="mt-6 text-center text-xs uppercase tracking-[0.4em] text-slate-500">
-        Banca reinventada
+        {translate('Banca reinventada')}
       </Text>
       <View className="mt-10 h-2 w-40 overflow-hidden rounded-full bg-amber-100">
         <Animated.View

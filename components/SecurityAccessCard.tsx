@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 
 import { lightTheme } from '../theme/palette';
+import { useLanguage } from '../contexts/LanguageContext';
 
 type AuthStatus = 'idle' | 'success' | 'error';
 
@@ -26,11 +27,11 @@ const getBiometricLabel = (types: LocalAuthentication.AuthenticationType[]) => {
 };
 
 export const SecurityAccessCard = () => {
+  const { translate } = useLanguage();
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [status, setStatus] = useState<AuthStatus>('idle');
-  const [message, setMessage] = useState(
-    'Protegemos todas tus operaciones sensibles con autenticación biométrica.'
-  );
+  const defaultMessage = 'Protegemos todas tus operaciones sensibles con autenticación biométrica.';
+  const [messageKey, setMessageKey] = useState(defaultMessage);
   const [biometricLabel, setBiometricLabel] = useState('Biométrico');
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
@@ -48,13 +49,15 @@ export const SecurityAccessCard = () => {
         setBiometricLabel(getBiometricLabel(supportedTypes));
 
         if (!available) {
-          setMessage('Activa tu lector biométrico en el dispositivo para accesos instantáneos.');
+          setMessageKey('Activa tu lector biométrico en el dispositivo para accesos instantáneos.');
+        } else {
+          setMessageKey(defaultMessage);
         }
       } catch (error) {
         console.warn('LocalAuthentication availability check failed', error);
         setBiometricAvailable(false);
         setStatus('error');
-        setMessage('No pudimos validar los sensores biométricos de tu dispositivo.');
+        setMessageKey('No pudimos validar los sensores biométricos de tu dispositivo.');
       }
     };
 
@@ -63,33 +66,39 @@ export const SecurityAccessCard = () => {
 
   const handleAuthenticate = useCallback(async () => {
     setIsAuthenticating(true);
-    setMessage('Validando tu identidad…');
+    setMessageKey('Validando tu identidad…');
     try {
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Confirma tu identidad',
-        fallbackLabel: 'Ingresar código',
-        cancelLabel: 'Cancelar',
+        promptMessage: translate('Confirma tu identidad'),
+        fallbackLabel: translate('Ingresar código'),
+        cancelLabel: translate('Cancelar'),
         disableDeviceFallback: false,
         requireConfirmation: true,
       });
 
       if (result.success) {
         setStatus('success');
-        setMessage('Tus accesos están activos. Puedes continuar con las operaciones.');
+        setMessageKey('Tus accesos están activos. Puedes continuar con las operaciones.');
       } else {
         setStatus('error');
-        setMessage(result.warning ?? 'No se pudo completar la autenticación.');
+        setMessageKey(result.warning ?? 'No se pudo completar la autenticación.');
       }
     } catch (error) {
       console.warn('LocalAuthentication authenticateAsync failed', error);
       setStatus('error');
-      setMessage('Ha ocurrido un problema con la autenticación biométrica.');
+      setMessageKey('Ha ocurrido un problema con la autenticación biométrica.');
     } finally {
       setIsAuthenticating(false);
     }
-  }, []);
+  }, [translate]);
 
-  const badgeStyle = useMemo(() => badgeCopy[status], [status]);
+  const badgeStyle = useMemo(() => {
+    const copy = badgeCopy[status];
+    return {
+      color: copy.color,
+      label: translate(copy.label),
+    };
+  }, [status, translate]);
 
   return (
     <View
@@ -100,10 +109,10 @@ export const SecurityAccessCard = () => {
           <Text
             className="text-sm uppercase tracking-[0.3em]"
             style={{ color: lightTheme.textSecondary }}>
-            Seguridad
+            {translate('Seguridad')}
           </Text>
           <Text className="text-xl font-semibold mt-1" style={{ color: lightTheme.textPrimary }}>
-            Control biométrico
+            {translate('Control biométrico')}
           </Text>
         </View>
         <View className="rounded-full bg-emerald-50 px-3 py-1">
@@ -119,10 +128,14 @@ export const SecurityAccessCard = () => {
         </View>
         <View className="items-center space-y-1 px-6">
           <Text className="text-base font-semibold" style={{ color: lightTheme.textPrimary }}>
-            {biometricAvailable ? `Acceder con ${biometricLabel}` : 'Biometría no disponible'}
+            {biometricAvailable
+              ? translate('Acceder con {{method}}', { method: translate(biometricLabel) })
+              : translate('Biometría no disponible')}
           </Text>
           <Text className="text-center text-xs" style={{ color: lightTheme.textSecondary }}>
-            {isAuthenticating ? 'Esperando confirmación…' : 'Confirma tu identidad antes de operar.'}
+            {isAuthenticating
+              ? translate('Esperando confirmación…')
+              : translate('Confirma tu identidad antes de operar.')}
           </Text>
         </View>
         <TouchableOpacity
@@ -136,13 +149,15 @@ export const SecurityAccessCard = () => {
           <Text
             className="text-center text-sm font-semibold"
             style={{ color: biometricAvailable ? lightTheme.success : lightTheme.textSecondary }}>
-            {biometricAvailable ? 'Verificar biometría' : 'Revisar configuración del dispositivo'}
+            {biometricAvailable
+              ? translate('Verificar biometría')
+              : translate('Revisar configuración del dispositivo')}
           </Text>
         </TouchableOpacity>
       </View>
 
       <Text className="mt-4 text-xs" style={{ color: lightTheme.textSecondary }}>
-        {message}
+        {translate(messageKey)}
       </Text>
     </View>
   );

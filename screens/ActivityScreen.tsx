@@ -7,6 +7,7 @@ import {
   TransactionType,
   useBanking,
 } from '../contexts/BankingContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { formatCurrency, formatDateTime, formatShortDate } from '../utils/formatters';
 import { lightTheme } from '../theme/palette';
 
@@ -39,6 +40,7 @@ const typeBadges: Record<TransactionType, string> = {
 
 export const ActivityScreen = () => {
   const { transactions } = useBanking();
+  const { translate } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
 
   const filtered = useMemo(() => {
@@ -58,13 +60,15 @@ export const ActivityScreen = () => {
         <View style={{ gap: 32 }}>
           <View style={{ gap: 8 }}>
             <Text className="text-xs uppercase tracking-[0.4em]" style={{ color: lightTheme.textSecondary }}>
-              Actividad
+              {translate('Actividad')}
             </Text>
             <Text className="mt-1 text-3xl font-semibold" style={{ color: lightTheme.textPrimary }}>
-              Movimientos vinculados
+              {translate('Movimientos vinculados')}
             </Text>
             <Text className="mt-2 text-sm" style={{ color: lightTheme.textSecondary }}>
-              Visualiza lo que llega desde finanzas abiertas y mantiene tu saldo sincronizado.
+              {translate(
+                'Visualiza lo que llega desde finanzas abiertas y mantiene tu saldo sincronizado.'
+              )}
             </Text>
           </View>
 
@@ -83,7 +87,7 @@ export const ActivityScreen = () => {
                   <Text
                     className="text-center text-sm font-semibold"
                     style={{ color: isActive ? lightTheme.accentContrast : lightTheme.textSecondary }}>
-                    {filter.label}
+                    {translate(filter.label)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -99,7 +103,7 @@ export const ActivityScreen = () => {
                 <View className="flex-row items-center justify-between">
                   <View>
                     <Text className="text-sm uppercase tracking-[0.3em]" style={{ color: lightTheme.textSecondary }}>
-                      {channelLabels[tx.channel]}
+                      {translate(channelLabels[tx.channel])}
                     </Text>
                     <Text className="text-lg font-semibold mt-1" style={{ color: lightTheme.textPrimary }}>
                       {tx.counterparty}
@@ -118,7 +122,7 @@ export const ActivityScreen = () => {
                       {formatCurrency(tx.amount).replace('-', '')}
                     </Text>
                     <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                      {statusLabels[tx.status]}
+                      {translate(statusLabels[tx.status])}
                     </Text>
                   </View>
                 </View>
@@ -131,7 +135,7 @@ export const ActivityScreen = () => {
                   <View className="mt-3 flex-row items-center justify-between">
                     <View>
                       <Text className="text-[11px] uppercase tracking-[0.3em]" style={{ color: lightTheme.textSecondary }}>
-                        Concepto
+                        {translate('Concepto')}
                       </Text>
                       <Text className="text-sm font-semibold" style={{ color: lightTheme.textPrimary }}>
                         {tx.concept}
@@ -139,7 +143,7 @@ export const ActivityScreen = () => {
                     </View>
                     <View className="items-end">
                       <Text className="text-[11px] uppercase tracking-[0.3em]" style={{ color: lightTheme.textSecondary }}>
-                        Fecha
+                        {translate('Fecha')}
                       </Text>
                       <Text className="text-sm" style={{ color: lightTheme.textSecondary }}>
                         {formatDateTime(tx.date)}
@@ -148,7 +152,7 @@ export const ActivityScreen = () => {
                   </View>
                   <View className="mt-3 flex-row items-center justify-between">
                     <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                      Ref: {tx.reference}
+                      {translate('Ref:')} {tx.reference}
                     </Text>
                     <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
                       {tx.origin}
@@ -165,7 +169,7 @@ export const ActivityScreen = () => {
             <Text
               className="text-xs uppercase tracking-[0.4em]"
               style={{ color: lightTheme.accentContrast }}>
-              Resumen semanal
+              {translate('Resumen semanal')}
             </Text>
             <View className="mt-4 flex-row justify-between">
               <View>
@@ -177,7 +181,7 @@ export const ActivityScreen = () => {
                   )}
                 </Text>
                 <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                  Entrante
+                  {translate('Entrante')}
                 </Text>
               </View>
               <View className="items-end">
@@ -189,7 +193,7 @@ export const ActivityScreen = () => {
                   )}
                 </Text>
                 <Text className="text-xs" style={{ color: lightTheme.textSecondary }}>
-                  Enviado
+                  {translate('Enviado')}
                 </Text>
               </View>
             </View>
@@ -200,7 +204,7 @@ export const ActivityScreen = () => {
                   className="flex-1 rounded-2xl border bg-[#f8fafc] p-3"
                   style={{ borderColor: lightTheme.borderSoft }}>
                   <Text className="text-[11px] uppercase tracking-[0.3em]" style={{ color: lightTheme.textSecondary }}>
-                    {typeBadges[tx.type]}
+                    {translate(typeBadges[tx.type])}
                   </Text>
                   <Text className="mt-2 text-sm font-semibold" numberOfLines={1} style={{ color: lightTheme.textPrimary }}>
                     {tx.counterparty}
